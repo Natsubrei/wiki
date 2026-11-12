@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { splitScripts } from './html';
 
 const TOOLS_DIR = path.resolve(process.env.TOOLS_DIR || './tools');
 
@@ -19,16 +20,6 @@ function toolFile(slug: string): string | null {
   const file = path.resolve(root, `${slug}.html`);
   if (path.dirname(file) !== root) return null;
   return file;
-}
-
-function splitScripts(body: string): { html: string; scripts: string[] } {
-  const scripts: string[] = [];
-  const html = body.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, code) => {
-    if (/\bsrc\s*=/.test(String(attrs))) return full;
-    scripts.push(String(code));
-    return '';
-  });
-  return { html, scripts };
 }
 
 async function readTool(slug: string): Promise<Tool | null> {

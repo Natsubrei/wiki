@@ -4,15 +4,21 @@ import matter from 'gray-matter';
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';
+import { splitScripts } from './html';
 
 const POSTS_DIR = path.resolve(process.env.POSTS_DIR || './posts');
+
+export type PostFormat = 'md' | 'html';
 
 export type Post = {
   slug: string;
   title: string;
   date: Date;
-  body: string;
+  format: PostFormat;
+  fullPage: boolean;
+  text: string;
   html: string;
+  scripts: string[];
 };
 
 const marked = new Marked(
@@ -36,32 +42,80 @@ function parseDate(value: unknown): Date {
   return new Date(0);
 }
 
-function postFile(slug: string): string | null {
+function textFromMarkdown(source: string): string {
+  return source
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[#*_`>[\]()|!-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function textFromHtml(html: string): string {
+  return html
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&(?:amp|lt|gt|quot|#39|nbsp);/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function postFile(slug: string, ext: PostFormat): string | null {
   if (!slug || /[\\/]/.test(slug) || slug.includes('..')) return null;
   const root = path.resolve(POSTS_DIR);
-  const file = path.resolve(root, `${slug}.md`);
+  const file = path.resolve(root, `${slug}.${ext}`);
   if (path.dirname(file) !== root) return null;
   return file;
 }
 
-async function readPost(slug: string): Promise<Post | null> {
-  const file = postFile(slug);
-  if (!file) return null;
-  let raw: string;
-  try {
-    raw = await fs.readFile(file, 'utf8');
-  } catch {
-    return null;
-  }
+async function renderPost(slug: string, format: PostFormat, raw: string): Promise<Post> {
   const parsed = matter(raw);
-  const html = await marked.parse(parsed.content);
+  const source = parsed.content;
+  let html: string;
+  let text: string;
+  let scripts: string[] = [];
+  let fullPage = false;
+
+  if (format === 'md') {
+    const rendered = await marked.parse(source);
+    html = typeof rendered === 'string' ? rendered : String(rendered);
+    text = textFromMarkdown(source);
+  } else if (/^\s*<!doctype\s+html/i.test(source) || /<html[\s>]/i.test(source)) {
+    fullPage = true;
+    html = source.trim();
+    text = textFromHtml(html);
+  } else {
+    const split = splitScripts(source.trim());
+    html = split.html;
+    scripts = split.scripts;
+    text = textFromHtml(html);
+  }
+
   return {
     slug,
     title: String(parsed.data.title ?? slug),
     date: parseDate(parsed.data.date),
-    body: parsed.content,
-    html: typeof html === 'string' ? html : String(html),
+    format,
+    fullPage,
+    text,
+    html,
+    scripts,
   };
+}
+
+async function readPost(slug: string): Promise<Post | null> {
+  for (const format of ['md', 'html'] as const) {
+    const file = postFile(slug, format);
+    if (!file) continue;
+    let raw: string;
+    try {
+      raw = await fs.readFile(file, 'utf8');
+    } catch {
+      continue;
+    }
+    return renderPost(slug, format, raw);
+  }
+  return null;
 }
 
 export async function listPosts(): Promise<Post[]> {
@@ -71,11 +125,18 @@ export async function listPosts(): Promise<Post[]> {
   } catch {
     return [];
   }
-  const posts = (
-    await Promise.all(
-      names.filter((name) => name.endsWith('.md')).map((name) => readPost(name.slice(0, -3))),
-    )
-  ).filter((post): post is Post => post !== null);
+
+  const slugs = new Set<string>();
+  for (const name of names) {
+    if (name.endsWith('.md')) slugs.add(name.slice(0, -3));
+  }
+  for (const name of names) {
+    if (name.endsWith('.html')) slugs.add(name.slice(0, -5));
+  }
+
+  const posts = (await Promise.all([...slugs].map((slug) => readPost(slug)))).filter(
+    (post): post is Post => post !== null,
+  );
   posts.sort((a, b) => b.date.getTime() - a.date.getTime());
   return posts;
 }

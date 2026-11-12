@@ -1,5 +1,6 @@
 ---
 import { getPost } from '../../lib/posts';
+import Base from '../../layouts/Base.astro';
 import Post from '../../layouts/Post.astro';
 
 const slug = Astro.params.slug;
@@ -13,6 +14,17 @@ if (!post) {
 }
 ---
 
-<Post title={post.title} date={post.date}>
-  <Fragment set:html={post.html} />
-</Post>
+{post.fullPage ? (
+  <Base bare title={post.title} description={post.title}>
+    <iframe class="raw-doc" src={`/blog/${post.slug}/raw`} title={post.title} />
+  </Base>
+) : (
+  <Post title={post.title} date={post.date}>
+    <Fragment set:html={post.html} />
+    {
+      post.scripts.map((code) => (
+        <script is:inline set:html={code} />
+      ))
+    }
+  </Post>
+)}

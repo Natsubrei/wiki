@@ -8,9 +8,10 @@ interface Props {
   title?: string;
   description?: string;
   wide?: boolean;
+  bare?: boolean;
 }
 
-const { title, description = site.description, wide = false } = Astro.props;
+const { title, description = site.description, wide = false, bare = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 ---
 
@@ -29,9 +30,9 @@ const fullTitle = title ? `${title} · ${site.name}` : site.name;
       href="https://fonts.font.im/css?family=Kalam:400,700|Merienda+One|JetBrains+Mono:400,500|Noto+Sans+SC:400,700"
     />
   </head>
-  <body>
+  <body class:list={[bare && 'bare']}>
     <Header />
-    <main class:list={['page', 'wiki', wide && 'wide']}>
+    <main class:list={[!bare && 'page', !bare && 'wiki', !bare && wide && 'wide', bare && 'bare-main']}>
       <slot />
     </main>
     <Footer />

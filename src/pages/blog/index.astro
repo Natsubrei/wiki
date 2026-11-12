@@ -5,13 +5,7 @@ import Base from '../../layouts/Base.astro';
 const posts = await listPosts();
 
 function haystack(post: (typeof posts)[number]) {
-  const body = post.body
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/[#*_`>[\]()|!-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 240);
-  return `${post.title} ${body}`.toLowerCase();
+  return `${post.title} ${post.text.slice(0, 240)}`.toLowerCase();
 }
 ---
 

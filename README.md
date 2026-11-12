@@ -39,6 +39,18 @@ date: 2026-09-23
 正文。
 ```
 
+也可以写成 `POSTS_DIR/<slug>.html`，frontmatter 相同，正文按 HTML 原样嵌入。内联 `<script>` 会执行。同名的 `.md` 优先。
+
+```html
+---
+title: 标题
+date: 2026-09-23
+---
+<p>正文。</p>
+```
+
+整篇 HTML 文档（`<!DOCTYPE html>` 开头）会用 iframe 原样展示，适合自带样式和脚本的独立页面。
+
 ## 工具
 
 `TOOLS_DIR/<slug>.html`。脚本只在访问者浏览器里执行。
