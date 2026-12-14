@@ -18,11 +18,11 @@ BLOG_DIR=/path/to/content/blog TOOLS_DIR=/path/to/content/tools npm run dev
 ## 部署（Docker）
 
 ```bash
-cp .env.example .env   # 按需修改 SITE_URL、PORT
+cp .env.example .env   # 按需修改 SITE_URL、PORT（默认 8080）
 docker compose up -d --build
 ```
 
-compose 默认把并排目录 `../wiki-content` 挂载到容器的 `/app/content`，文章和工具分别取自其中的 `blog/` 与 `tools/`。内容目录变化即时生效，不需要重建镜像；改动网站代码后重新执行 `docker compose up -d --build`。
+默认监听 <http://localhost:8080>。compose 把并排目录 `../wiki-content` 挂载到容器的 `/app/content`，文章和工具分别取自其中的 `blog/` 与 `tools/`。内容目录变化即时生效，不需要重建镜像；改动网站代码后重新执行 `docker compose up -d --build`。
 
 ## 内容
 
@@ -77,8 +77,8 @@ description: 一句话
 
 | 环境变量 | 用途 | 默认值 |
 | --- | --- | --- |
-| `SITE_URL` | 站点地址，写进 RSS 与规范链接，不带末尾斜杠 | `http://localhost` |
-| `PORT` | Docker 部署时映射的宿主机端口 | `80` |
+| `SITE_URL` | 站点地址，写进 RSS 与规范链接，不带末尾斜杠 | `http://localhost:8080` |
+| `PORT` | Docker 部署时映射的宿主机端口 | `8080` |
 | `BLOG_DIR` | 文章目录 | `./blog` |
 | `TOOLS_DIR` | 工具目录 | `./tools` |
 
