@@ -3,14 +3,14 @@ services:
     build:
       context: .
       args:
-        SITE_URL: ${SITE_URL:-http://localhost:8080}
+        SITE_URL: ${SITE_URL:-http://localhost:10088}
     image: wiki
     ports:
-      - "${PORT:-8080}:80"
+      - "${PORT:-10088}:80"
     environment:
       HOST: 0.0.0.0
       PORT: 80
-      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      SITE_URL: ${SITE_URL:-http://localhost:10088}
       BLOG_DIR: /app/content/blog
       TOOLS_DIR: /app/content/tools
     volumes:
