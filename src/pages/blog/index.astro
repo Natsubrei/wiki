@@ -1,35 +1,35 @@
 ---
-import { listPosts } from '../../lib/posts';
+import { listBlogs } from '../../lib/blog';
 import Base from '../../layouts/Base.astro';
 
-const posts = await listPosts();
+const blogs = await listBlogs();
 
-function haystack(post: (typeof posts)[number]) {
-  return `${post.title} ${post.text.slice(0, 240)}`.toLowerCase();
+function haystack(blog: (typeof blogs)[number]) {
+  return `${blog.title} ${blog.text.slice(0, 240)}`.toLowerCase();
 }
 ---
 
 <Base title="Blog" description="Notes in chronological order. Search matches titles and body text.">
   <h1>Blog</h1>
 
-  <ul class="post-list" id="post-list">
+  <ul class="blog-list" id="blog-list">
     {
-      posts.map((post) => {
-        const day = post.date.toISOString().slice(0, 10);
+      blogs.map((blog) => {
+        const day = blog.date.toISOString().slice(0, 10);
         return (
-          <li data-haystack={haystack(post)}>
+          <li data-haystack={haystack(blog)}>
             <time datetime={day}>{day}</time>
-            <a href={`/blog/${post.slug}`}>{post.title}</a>
+            <a href={`/blog/${blog.slug}`}>{blog.title}</a>
           </li>
         );
       })
     }
   </ul>
-  <p id="no-hit" hidden>No matching posts.</p>
+  <p id="no-hit" hidden>No matching blogs.</p>
 </Base>
 
 <script>
-  const list = document.querySelector('#post-list');
+  const list = document.querySelector('#blog-list');
   const empty = document.querySelector('#no-hit');
   const headerInput = document.querySelector<HTMLInputElement>('.seek input');
   const items = list ? [...list.querySelectorAll('li')] : [];

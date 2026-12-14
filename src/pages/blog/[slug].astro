@@ -1,30 +1,30 @@
 ---
-import { getPost } from '../../lib/posts';
+import { getBlog } from '../../lib/blog';
 import Base from '../../layouts/Base.astro';
-import Post from '../../layouts/Post.astro';
+import Blog from '../../layouts/Blog.astro';
 
 const slug = Astro.params.slug;
 if (!slug) {
   return Astro.rewrite('/404');
 }
 
-const post = await getPost(slug);
-if (!post) {
+const blog = await getBlog(slug);
+if (!blog) {
   return Astro.rewrite('/404');
 }
 ---
 
-{post.fullPage ? (
-  <Base bare title={post.title} description={post.title}>
-    <iframe class="raw-doc" src={`/blog/${post.slug}/raw`} title={post.title} />
+{blog.fullPage ? (
+  <Base bare title={blog.title} description={blog.title}>
+    <iframe class="raw-doc" src={`/blog/${blog.slug}/raw`} title={blog.title} />
   </Base>
 ) : (
-  <Post title={post.title} date={post.date}>
-    <Fragment set:html={post.html} />
+  <Blog title={blog.title} date={blog.date}>
+    <Fragment set:html={blog.html} />
     {
-      post.scripts.map((code) => (
+      blog.scripts.map((code) => (
         <script is:inline set:html={code} />
       ))
     }
-  </Post>
+  </Blog>
 )}

@@ -3,5 +3,5 @@ dist/
 .astro/
 .env
 *.log
-/posts/
+/blog/
 /tools/

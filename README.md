@@ -23,12 +23,12 @@ volumes:
 
 | | 环境变量 | 默认 | 地址 |
 | --- | --- | --- | --- |
-| 文章 | `POSTS_DIR` | `./posts` | `/blog/<slug>` |
+| 文章 | `BLOG_DIR` | `./blog` | `/blog/<slug>` |
 | 工具 | `TOOLS_DIR` | `./tools` | `/tools/<slug>` |
 
 ## 文章
 
-`POSTS_DIR/<slug>.md`：
+`BLOG_DIR/<slug>.md`：
 
 ```markdown
 ---
@@ -39,7 +39,7 @@ date: 2026-09-23
 正文。
 ```
 
-也可以写成 `POSTS_DIR/<slug>.html`，frontmatter 相同，正文按 HTML 原样嵌入。内联 `<script>` 会执行。同名的 `.md` 优先。
+也可以写成 `BLOG_DIR/<slug>.html`，frontmatter 相同，正文按 HTML 原样嵌入。内联 `<script>` 会执行。同名的 `.md` 优先。
 
 ```html
 ---

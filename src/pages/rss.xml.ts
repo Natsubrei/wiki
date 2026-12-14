@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { listPosts } from '../lib/posts';
+import { listBlogs } from '../lib/blog';
 import { site } from '../site';
 
 function escapeXml(value: string): string {
@@ -11,16 +11,16 @@ function escapeXml(value: string): string {
 }
 
 export const GET: APIRoute = async ({ site: origin }) => {
-  const posts = await listPosts();
+  const blogs = await listBlogs();
   const base = process.env.SITE_URL || origin?.toString() || 'http://localhost:8080';
-  const items = posts
-    .map((post) => {
-      const link = new URL(`/blog/${post.slug}`, base).toString();
+  const items = blogs
+    .map((blog) => {
+      const link = new URL(`/blog/${blog.slug}`, base).toString();
       return `<item>
-  <title>${escapeXml(post.title)}</title>
+  <title>${escapeXml(blog.title)}</title>
   <link>${escapeXml(link)}</link>
   <guid>${escapeXml(link)}</guid>
-  <pubDate>${post.date.toUTCString()}</pubDate>
+  <pubDate>${blog.date.toUTCString()}</pubDate>
 </item>`;
     })
     .join('\n');

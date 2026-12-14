@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getPost } from '../../../lib/posts';
+import { getBlog } from '../../../lib/blog';
 
 export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug;
@@ -7,12 +7,12 @@ export const GET: APIRoute = async ({ params }) => {
     return new Response('Not found', { status: 404 });
   }
 
-  const post = await getPost(slug);
-  if (!post?.fullPage) {
+  const blog = await getBlog(slug);
+  if (!blog?.fullPage) {
     return new Response('Not found', { status: 404 });
   }
 
-  return new Response(post.html, {
+  return new Response(blog.html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
     },

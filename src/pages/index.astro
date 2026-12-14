@@ -1,26 +1,26 @@
 ---
-import { listPosts } from '../lib/posts';
+import { listBlogs } from '../lib/blog';
 import { listTools } from '../lib/tools';
 import Base from '../layouts/Base.astro';
 import { site } from '../site';
 
-const posts = await listPosts();
+const blogs = await listBlogs();
 const tools = await listTools();
-const recent = posts.slice(0, 8);
+const recent = blogs.slice(0, 8);
 ---
 
 <Base>
   <h1 class="display">{site.name}</h1>
 
   <h2>Blog</h2>
-  <ul class="post-list">
+  <ul class="blog-list">
     {
-      recent.map((post) => {
-        const day = post.date.toISOString().slice(0, 10);
+      recent.map((blog) => {
+        const day = blog.date.toISOString().slice(0, 10);
         return (
           <li>
             <time datetime={day}>{day}</time>
-            <a href={`/blog/${post.slug}`}>{post.title}</a>
+            <a href={`/blog/${blog.slug}`}>{blog.title}</a>
           </li>
         );
       })

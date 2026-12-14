@@ -6,15 +6,15 @@ import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';
 import { splitScripts } from './html';
 
-const POSTS_DIR = path.resolve(process.env.POSTS_DIR || './posts');
+const BLOG_DIR = path.resolve(process.env.BLOG_DIR || './blog');
 
-export type PostFormat = 'md' | 'html';
+export type BlogFormat = 'md' | 'html';
 
-export type Post = {
+export type Blog = {
   slug: string;
   title: string;
   date: Date;
-  format: PostFormat;
+  format: BlogFormat;
   fullPage: boolean;
   text: string;
   html: string;
@@ -60,15 +60,15 @@ function textFromHtml(html: string): string {
     .trim();
 }
 
-function postFile(slug: string, ext: PostFormat): string | null {
+function blogFile(slug: string, ext: BlogFormat): string | null {
   if (!slug || /[\\/]/.test(slug) || slug.includes('..')) return null;
-  const root = path.resolve(POSTS_DIR);
+  const root = path.resolve(BLOG_DIR);
   const file = path.resolve(root, `${slug}.${ext}`);
   if (path.dirname(file) !== root) return null;
   return file;
 }
 
-async function renderPost(slug: string, format: PostFormat, raw: string): Promise<Post> {
+async function renderBlog(slug: string, format: BlogFormat, raw: string): Promise<Blog> {
   const parsed = matter(raw);
   const source = parsed.content;
   let html: string;
@@ -103,9 +103,9 @@ async function renderPost(slug: string, format: PostFormat, raw: string): Promis
   };
 }
 
-async function readPost(slug: string): Promise<Post | null> {
+async function readBlog(slug: string): Promise<Blog | null> {
   for (const format of ['md', 'html'] as const) {
-    const file = postFile(slug, format);
+    const file = blogFile(slug, format);
     if (!file) continue;
     let raw: string;
     try {
@@ -113,15 +113,15 @@ async function readPost(slug: string): Promise<Post | null> {
     } catch {
       continue;
     }
-    return renderPost(slug, format, raw);
+    return renderBlog(slug, format, raw);
   }
   return null;
 }
 
-export async function listPosts(): Promise<Post[]> {
+export async function listBlogs(): Promise<Blog[]> {
   let names: string[];
   try {
-    names = await fs.readdir(POSTS_DIR);
+    names = await fs.readdir(BLOG_DIR);
   } catch {
     return [];
   }
@@ -134,13 +134,13 @@ export async function listPosts(): Promise<Post[]> {
     if (name.endsWith('.html')) slugs.add(name.slice(0, -5));
   }
 
-  const posts = (await Promise.all([...slugs].map((slug) => readPost(slug)))).filter(
-    (post): post is Post => post !== null,
+  const blogs = (await Promise.all([...slugs].map((slug) => readBlog(slug)))).filter(
+    (blog): blog is Blog => blog !== null,
   );
-  posts.sort((a, b) => b.date.getTime() - a.date.getTime());
-  return posts;
+  blogs.sort((a, b) => b.date.getTime() - a.date.getTime());
+  return blogs;
 }
 
-export async function getPost(slug: string): Promise<Post | null> {
-  return readPost(slug);
+export async function getBlog(slug: string): Promise<Blog | null> {
+  return readBlog(slug);
 }

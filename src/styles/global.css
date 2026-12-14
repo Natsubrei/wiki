@@ -238,20 +238,20 @@ body.bare .site-footer {
   text-wrap: pretty;
 }
 
-.wiki .post-list {
+.wiki .blog-list {
   list-style: none;
   padding-left: 0;
 }
-.wiki .post-list li {
+.wiki .blog-list li {
   display: grid;
   grid-template-columns: 10.5ch 1fr;
   column-gap: 1.1rem;
   align-items: baseline;
 }
-.wiki .post-list li[hidden] {
+.wiki .blog-list li[hidden] {
   display: none;
 }
-.wiki .post-list time {
+.wiki .blog-list time {
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.8em;

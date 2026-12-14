@@ -11,7 +11,7 @@ services:
       HOST: 0.0.0.0
       PORT: 80
       SITE_URL: ${SITE_URL:-http://localhost}
-      POSTS_DIR: /app/content/posts
+      BLOG_DIR: /app/content/blog
       TOOLS_DIR: /app/content/tools
     volumes:
       - ../wiki-content:/app/content
